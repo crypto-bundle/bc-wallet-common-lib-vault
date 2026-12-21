@@ -1,5 +1,13 @@
 # Change Log
 
+## [v0.0.24] - 21.12.2026
+### Security
+* Bumped indirect dependencies to fix Dependabot vulnerabilities (CBDL-119)
+  * github.com/go-jose/go-jose/v4 v4.0.5 -> v4.1.6
+  * golang.org/x/crypto v0.36.0 -> v0.60.0
+  * golang.org/x/net v0.38.0 -> v0.64.0
+  * golang.org/x/text v0.23.0 -> v0.44.0
+
 ## [v0.0.23] - 21.12.2026
 ### Changed
 * Migrated to Go 1.27.5
