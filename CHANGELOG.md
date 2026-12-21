@@ -1,5 +1,9 @@
 # Change Log
 
+## [v0.0.23] - 21.12.2026
+### Changed
+* Migrated to Go 1.27.5
+
 ## [v0.0.22] - 28.04.2025
 ### Changed
 * Removed 1.24 toolchain - main version go1.23
