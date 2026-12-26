@@ -49,8 +49,9 @@ const (
 )
 
 type renewer struct {
-	l *slog.Logger
-	e errorFormatterService
+	l  *slog.Logger
+	e  errorFormatterService
+	lh loggerHelperService
 
 	client        clientService
 	currentSecret *vaultApi.Secret
@@ -85,7 +86,7 @@ func (s *renewer) prepareRenew(_ context.Context) error {
 
 	secret, loopErr := token.RenewSelf(s.defaultTTL)
 	if loopErr != nil {
-		s.l.Error("vault token renew error", slog.Any("error", loopErr))
+		s.l.Error("vault token renew error", s.lh.ErrorAttr(loopErr))
 
 		return s.e.ErrorOnly(loopErr, ErrUnableGetTokenInfoDetail)
 	}
@@ -119,7 +120,7 @@ func (s *renewer) startRenew(ctx context.Context, renewClb func()) {
 	for {
 		renewed, loopErr := s.renew(ctx, renewClb)
 		if loopErr != nil {
-			s.l.Error("vault token renew error", slog.Any("error", loopErr))
+			s.l.Error("vault token renew error", s.lh.ErrorAttr(loopErr))
 		}
 
 		if renewed&exitRequested != 0 {
@@ -129,7 +130,7 @@ func (s *renewer) startRenew(ctx context.Context, renewClb func()) {
 		if renewed&expiringAuthToken != 0 {
 			_, loginErr := s.client.Login(ctx)
 			if loginErr != nil {
-				s.l.Error("login authentication error", slog.Any("error", loginErr))
+				s.l.Error("login authentication error", s.lh.ErrorAttr(loginErr))
 			}
 
 			s.l.Info("reconnect and renew")
@@ -162,7 +163,7 @@ func (s *renewer) renew(ctx context.Context, renewClb func()) (renewResult, erro
 
 		case doneErr, isClosed := <-authTokenWatcher.DoneCh():
 			s.l.Error("renew auth token done with err, and chan is closed",
-				slog.Any("error", doneErr), slog.Bool(RenewTokenChannelStatusTag, isClosed))
+				s.lh.ErrorAttr(doneErr), slog.Bool(RenewTokenChannelStatusTag, isClosed))
 
 			return expiringAuthToken, s.e.ErrorNoWrap(doneErr)
 
@@ -175,14 +176,20 @@ func (s *renewer) renew(ctx context.Context, renewClb func()) (renewResult, erro
 	}
 }
 
-func newRenewer(logger *slog.Logger,
+// newRenewer creates a vault token renewer service component.
+// The loggerHelperService is a required dependency and must not be nil:
+// it is stored directly and used for error attribute formatting during logging.
+func newRenewer(
+	logger *slog.Logger,
 	errFmtSvc errorFormatterService,
 	clientSvc clientService,
 	defaultTTL int,
+	loggerHelper loggerHelperService,
 ) *renewer {
 	return &renewer{
-		l: logger,
-		e: errFmtSvc,
+		l:  logger,
+		e:  errFmtSvc,
+		lh: loggerHelper,
 
 		client:        clientSvc,
 		defaultTTL:    defaultTTL,
