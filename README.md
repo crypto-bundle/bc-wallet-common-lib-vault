@@ -51,6 +51,10 @@ func main() {
 
 	logBuilderSvc := commonLogger.NewSlogNamedLoggerEntry("vault")
 	errFmtSvc := commonErr.NewScopedErrorFormatter("vault")
+	loggerHelperSvc, err := commonLogger.NewLoggerHelperService(errFmtSvc)
+	if err != nil {
+		panic(err)
+	}
 	
 	vaultClientSvc, err := commonVaultTokenClient.NewClient(ctx, errFmtSvc, vaultCfg)
 	if err != nil {
@@ -58,7 +62,7 @@ func main() {
 	}
 
 	// vault prepare 
-	vaultSvc, err := commonVault.NewService(logBuilderSvc, errFmtSvc, vaultCfg, vaultClientSvc)
+	vaultSvc, err := commonVault.NewService(logBuilderSvc, errFmtSvc, vaultCfg, vaultClientSvc, loggerHelperSvc)
 	if err != nil {
 		panic(err)
 	}
@@ -120,6 +124,10 @@ func main() {
 
 	logBuilderSvc := commonLogger.NewSlogNamedLoggerEntry("vault")
 	errFmtSvc := commonErr.NewScopedErrorFormatter("vault")
+	loggerHelperSvc, err := commonLogger.NewLoggerHelperService(errFmtSvc)
+	if err != nil {
+		panic(err)
+	}
 
 	vaultClientSvc, err := commonVaultTokenClient.NewClient(ctx, errFmtSvc, vaultCfg)
 	if err != nil {
@@ -127,7 +135,7 @@ func main() {
 	}
 
 	// vault prepare 
-	vaultSvc, err := commonVault.NewService(logBuilderSvc, errFmtSvc, vaultCfg, vaultClientSvc)
+	vaultSvc, err := commonVault.NewService(logBuilderSvc, errFmtSvc, vaultCfg, vaultClientSvc, loggerHelperSvc)
 	if err != nil {
 		panic(err)
 	}

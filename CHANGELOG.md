@@ -1,5 +1,14 @@
 # Change Log
 
+## [Unreleased]
+### Added
+* Added logger helper service dependency for error attribute formatting during logging
+  * Added local `loggerHelperService` interface (`ErrorAttr(err error) slog.Attr`) in `pkg/vault`
+  * All service components that log errors now receive a logger helper service as a required dependency
+### Changed
+* Breaking change: `NewService` constructor signature extended with the `loggerHelper` parameter (last one)
+* Error logging calls migrated from `slog.Any("error", err)` to `loggerHelper.ErrorAttr(err)`
+
 ## [v0.0.24] - 21.12.2026
 ### Security
 * Bumped indirect dependencies to fix Dependabot vulnerabilities (CBDL-119)

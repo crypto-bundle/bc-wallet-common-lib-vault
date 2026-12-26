@@ -46,8 +46,9 @@ var (
 )
 
 type Service struct {
-	l *slog.Logger
-	e errorFormatterService
+	l  *slog.Logger
+	e  errorFormatterService
+	lh loggerHelperService
 
 	client     *vaultApi.Client
 	clientSvc  clientService
@@ -204,7 +205,7 @@ func (s *Service) Login(ctx context.Context) (*vaultApi.Client, error) {
 	}
 
 	renewSvc := newRenewer(s.l, s.e,
-		s.clientSvc, renewTTL)
+		s.clientSvc, renewTTL, s.lh)
 
 	err = renewSvc.PrepareAndStartRenew(ctx)
 	if err != nil {
@@ -220,15 +221,21 @@ func (s *Service) GetClient() *vaultApi.Client {
 	return s.client
 }
 
-func NewService(logBuilder loggerFabricService,
+// NewService creates a vault secrets manager service component.
+// The loggerHelperService is a required dependency and must not be nil:
+// it is stored directly and used for error attribute formatting during logging.
+func NewService(
+	logBuilder loggerFabricService,
 	errFmtSvc errorFormatterService,
 	cfg configService,
 	client clientService,
+	loggerHelper loggerHelperService,
 ) (*Service, error) {
 	return &Service{
 		l: logBuilder.NewSlogNamedLoggerEntry("vault",
 			slog.String(AuthMethodNameTag, client.GetAuthMethod())),
-		e: errFmtSvc,
+		e:  errFmtSvc,
+		lh: loggerHelper,
 
 		renewerSvc: nil,
 		authInfo:   nil,

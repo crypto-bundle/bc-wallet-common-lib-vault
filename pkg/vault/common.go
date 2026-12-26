@@ -110,6 +110,10 @@ type loggerFabricService interface {
 	NewSlogLoggerEntryWithFields(fields ...slog.Attr) *slog.Logger
 }
 
+type loggerHelperService interface {
+	ErrorAttr(err error) slog.Attr
+}
+
 type errorFormatterService interface {
 	ErrWithCode(err error, code int) error
 	NewErrorWithCode(text string, code int) error

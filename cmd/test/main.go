@@ -61,6 +61,12 @@ func (f *loggBuilder) NewSlogLoggerEntryWithFields(fields ...slog.Attr) *slog.Lo
 	return slog.Default()
 }
 
+type loggerHelper struct{}
+
+func (f *loggerHelper) ErrorAttr(err error) slog.Attr {
+	return slog.Any("error", err)
+}
+
 type errFmt struct {
 }
 
@@ -154,6 +160,7 @@ func main() {
 
 	mockErrFmtSvc := &errFmt{}
 	mockLoggBuilder := &loggBuilder{}
+	mockLoggerHelper := &loggerHelper{}
 	ctx, cancelCtxFunc := context.WithCancel(context.Background())
 
 	vaultClientSrv, err := commonVaultTokenClient.NewClient(ctx, mockErrFmtSvc, vaultCfg)
@@ -161,7 +168,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	vaultSrv, err := commonVault.NewService(mockLoggBuilder, mockErrFmtSvc, vaultCfg, vaultClientSrv)
+	vaultSrv, err := commonVault.NewService(mockLoggBuilder, mockErrFmtSvc, vaultCfg, vaultClientSrv, mockLoggerHelper)
 	if err != nil {
 		log.Fatal(err)
 	}
