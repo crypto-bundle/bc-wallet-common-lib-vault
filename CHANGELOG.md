@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [v0.0.25] - 27.12.2026
 ### Added
 * Added logger helper service dependency for error attribute formatting during logging
   * Added local `loggerHelperService` interface (`ErrorAttr(err error) slog.Attr`) in `pkg/vault`
