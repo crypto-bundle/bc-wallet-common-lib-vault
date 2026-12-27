@@ -1,5 +1,10 @@
 # Change Log
 
+## [Unreleased]
+### Changed
+* Migrated the linting configuration to golangci-lint v2
+* Aligned the linting configuration Go version with the module toolchain
+
 ## [v0.0.25] - 27.12.2026
 ### Added
 * Added logger helper service dependency for error attribute formatting during logging
